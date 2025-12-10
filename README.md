@@ -1,4 +1,4 @@
-# LINE Bot 智慧名片管家
+# LINE Bot 名片人
 
 一個功能完整的 LINE Bot 應用程式，可以智慧辨識名片、管理聯絡人資訊，並支援多種儲存方案與 LLM 後端。
 
@@ -9,7 +9,7 @@
 ## ✨ 核心功能
 
 ### 🎯 智慧名片辨識
-- 使用 OpenAI 相容 API（預設 Gemini 2.0 Flash）自動解析名片圖片
+- 使用 OpenAI 相容 API（預設 Gemini Flash）自動解析名片圖片
 - 自動提取：姓名、職稱、公司、電話、Email、地址等資訊
 - 支援自訂 LLM API Base URL，可接入 OpenAI、Azure OpenAI、或其他相容服務
 
@@ -171,14 +171,6 @@ liff/
 - 本機測試：使用 ngrok 或 localtunnel 建立公開 URL
 - LINE Bot 測試：使用 LINE Developers Console 的 Messaging API 測試工具
 
-## 📄 授權
-
-本專案基於原作者的開源專案進行改進，感謝 [kkdai](https://github.com/kkdai) 的貢獻。
-
-## 🤝 貢獻
-
-歡迎提交 Issue 或 Pull Request！
-
 ## 📞 聯絡方式
 
 如有問題或建議，請透過 GitHub Issues 聯繫。
@@ -187,7 +179,7 @@ liff/
 
 ## 🚀 部署方式
 
-### 方案一：Google Cloud Run（推薦）
+### 方案一：Google Cloud Run
 
 Cloud Run 提供 Serverless 彈性擴展，適合正式環境。
 
@@ -270,8 +262,8 @@ uvicorn app.main:app --reload
 | 變數名稱 | 預設值 | 說明 |
 |---------|--------|------|
 | `LLM_API_BASE` | - | 自訂 LLM API Base URL<br>留空使用官方端點 |
-| `LLM_MODEL_TEXT` | `gemini-2.0-flash` | 文字模型名稱 |
-| `LLM_MODEL_VISION` | `gemini-2.0-flash` | 視覺模型名稱 |
+| `LLM_MODEL_TEXT` | `models/gemini-flash-latest` | 文字模型名稱 |
+| `LLM_MODEL_VISION` | `models/gemini-flash-latest` | 視覺模型名稱 |
 | `LLM_IMAGE_PROMPT` | - | 自訂名片解析提示詞 |
 
 ### Firebase 認證
