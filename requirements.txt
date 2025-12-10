@@ -1,0 +1,13 @@
+line-bot-sdk==3.5.0
+fastapi
+uvicorn[standard]
+openai
+pydantic
+tiktoken
+Pillow
+qrcode[pil]
+firebase-admin
+boto3
+google-cloud-storage
+boto3
+google-cloud-storage
