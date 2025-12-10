@@ -1,5 +1,6 @@
-from fastapi import Request, FastAPI, HTTPException
+from fastapi import Request, FastAPI, HTTPException, Header, Query
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 from linebot.models import MessageEvent, PostbackEvent
 from linebot.exceptions import InvalidSignatureError
 import firebase_admin
@@ -44,8 +45,16 @@ else:
     print("STORAGE_MODE=sqlite，略過 Firebase 初始化。")
 
 
-# FastAPI 初始化
 app = FastAPI()
+
+# CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.CORS_ALLOW_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 if config.IMAGE_STORAGE_MODE == "local":
     # 提供本地圖片靜態路徑
     app.mount(
@@ -81,6 +90,35 @@ async def handle_callback(request: Request):
 @app.get("/")
 async def health_check():
     return {"status": "ok"}
+
+
+def _check_liff_token(header_token: str | None, query_token: str | None):
+    if config.LIFF_API_TOKEN:
+        incoming = header_token or query_token
+        if incoming != config.LIFF_API_TOKEN:
+            raise HTTPException(status_code=401, detail="Invalid token")
+
+
+@app.get("/cards/{user_id}/{card_id}")
+async def get_card_api(
+    user_id: str,
+    card_id: str,
+    x_liff_api_token: str | None = Header(default=None, convert_underscores=False),
+    token: str | None = Query(default=None),
+):
+    """
+    提供 LIFF 讀取單筆名片資料的 API。
+    若設定 LIFF_API_TOKEN，需在 Header `X-LIFF-API-TOKEN` 或 query `token` 提供。
+    """
+    _check_liff_token(x_liff_api_token, token)
+    card = firebase_utils.get_card_by_id(user_id, card_id)
+    if not card:
+        raise HTTPException(status_code=404, detail="card not found")
+    # 附帶 card_id / user_id，方便前端使用
+    card_with_meta = card.copy()
+    card_with_meta["card_id"] = card_id
+    card_with_meta["user_id"] = user_id
+    return card_with_meta
 
 
 @app.on_event("shutdown")

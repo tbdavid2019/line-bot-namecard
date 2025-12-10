@@ -37,6 +37,14 @@ IMAGE_STORAGE_MODE = _IMAGE_STORAGE_MODE_MAP.get(IMAGE_STORAGE_MODE_RAW)
 IMAGE_LOCAL_DIR = os.getenv("IMAGE_LOCAL_DIR", "data/uploads")
 IMAGE_PUBLIC_BASE_URL = os.getenv("IMAGE_PUBLIC_BASE_URL", "")
 
+# LIFF / API 分享
+LIFF_URL = os.getenv("LIFF_URL", "")
+LIFF_API_TOKEN = os.getenv("LIFF_API_TOKEN", "")
+CORS_ALLOW_ORIGINS = [
+    origin.strip() for origin in os.getenv("CORS_ALLOW_ORIGINS", "*").split(",")
+    if origin.strip()
+]
+
 # S3 / R2 settings
 S3_BUCKET = os.getenv("S3_BUCKET")
 S3_REGION = os.getenv("S3_REGION")

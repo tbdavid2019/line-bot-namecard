@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINE 名片人 - LIFF 分享</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; line-height: 1.5; color: #111; }
+    .card { border: 1px solid #ddd; padding: 16px; border-radius: 8px; max-width: 480px; }
+    .btn { display: inline-block; padding: 10px 16px; margin-top: 12px; background: #06c755; color: #fff; border-radius: 6px; text-decoration: none; }
+    .btn.secondary { background: #4a90e2; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    small { color: #666; }
+  </style>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+</head>
+<body>
+  <h2>LINE 名片人 - 分享名片</h2>
+  <div class="card">
+    <div id="status">載入中...</div>
+    <div id="card"></div>
+    <div class="row">
+      <a href="#" class="btn" id="shareBtn">分享給好友</a>
+      <a href="#" class="btn secondary" id="sendBtn">傳送給自己</a>
+    </div>
+    <small id="hint"></small>
+  </div>
+
+  <script>
+    const LIFF_ID = 'REPLACE_WITH_LIFF_ID';
+    const params = new URLSearchParams(location.search);
+    const cardId = params.get('card_id');
+    const userId = params.get('user_id');
+    const token = params.get('token');
+
+    const statusEl = document.getElementById('status');
+    const cardEl = document.getElementById('card');
+    const hintEl = document.getElementById('hint');
+
+    async function fetchCard() {
+      const tokenParam = token ? `?token=${encodeURIComponent(token)}` : '';
+      const url = `${location.origin}/cards/${userId}/${cardId}${tokenParam}`;
+      const res = await fetch(url, {
+        headers: token ? {'X-LIFF-API-TOKEN': token} : {}
+      });
+      if (!res.ok) throw new Error(`fetch failed: ${res.status}`);
+      return res.json();
+    }
+
+    function buildFlex(card) {
+      const name = card.name || 'N/A';
+      const title = card.title || 'N/A';
+      const company = card.company || 'N/A';
+      const phone = card.phone || 'N/A';
+      const email = card.email || 'N/A';
+      const address = card.address || 'N/A';
+      return {
+        type: "bubble",
+        size: "giga",
+        header: {
+          type: "box",
+          layout: "vertical",
+          contents: [
+            { type: "text", text: company, color: "#ffffff", size: "lg" },
+            { type: "text", text: name, color: "#ffffff", size: "xxl", weight: "bold" },
+            { type: "text", text: title, color: "#ffffff", size: "md" }
+          ],
+          paddingAll: "20px",
+          backgroundColor: "#0367D3"
+        },
+        body: {
+          type: "box",
+          layout: "vertical",
+          contents: [
+            row("Phone", phone),
+            row("Email", email),
+            row("Address", address, true),
+          ]
+        }
+      };
+      function row(label, value, wrap=false){
+        return {
+          type: "box",
+          layout: "horizontal",
+          margin: "md",
+          contents: [
+            { type: "text", text: label, size: "sm", color: "#555555", flex: 1 },
+            { type: "text", text: value, size: "sm", color: "#111111", align: "end", flex: 3, wrap }
+          ]
+        };
+      }
+    }
+
+    function renderCard(card) {
+      cardEl.innerHTML = `
+        <div><strong>${card.name || ''}</strong> ${card.title || ''}</div>
+        <div>${card.company || ''}</div>
+        <div>${card.phone || ''}</div>
+        <div>${card.email || ''}</div>
+        <div>${card.address || ''}</div>
+      `;
+      hintEl.textContent = `card_id=${cardId}, user_id=${userId}`;
+    }
+
+    async function main() {
+      if (!LIFF_ID || LIFF_ID.startsWith('REPLACE')) {
+        statusEl.textContent = '請設定 LIFF_ID';
+        return;
+      }
+      if (!cardId || !userId) {
+        statusEl.textContent = '缺少 card_id 或 user_id 參數';
+        return;
+      }
+      try {
+        statusEl.textContent = '初始化 LIFF...';
+        await liff.init({ liffId: LIFF_ID });
+        const card = await fetchCard();
+        statusEl.textContent = '載入完成';
+        renderCard(card);
+
+        const flex = buildFlex(card);
+        document.getElementById('shareBtn').onclick = async (e) => {
+          e.preventDefault();
+          await liff.shareTargetPicker([{ type: "flex", altText: `${card.name || '名片'}`, contents: flex }]);
+        };
+        document.getElementById('sendBtn').onclick = async (e) => {
+          e.preventDefault();
+          await liff.sendMessages([{ type: "flex", altText: `${card.name || '名片'}`, contents: flex }]);
+          liff.closeWindow();
+        };
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = '載入失敗，請稍後再試';
+      }
+    }
+    main();
+  </script>
+</body>
+</html>

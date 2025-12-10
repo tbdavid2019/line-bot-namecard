@@ -1,7 +1,10 @@
 from linebot.models import FlexSendMessage
 
+from . import config
 
-def get_namecard_flex_msg(card_data: dict, card_id: str) -> FlexSendMessage:
+
+def get_namecard_flex_msg(card_data: dict, card_id: str,
+                          user_id: str | None = None) -> FlexSendMessage:
     # 確保基本資料存在
     name = card_data.get("name", "N/A")
     title = card_data.get("title", "N/A")
@@ -10,6 +13,21 @@ def get_namecard_flex_msg(card_data: dict, card_id: str) -> FlexSendMessage:
     phone = card_data.get("phone", "N/A")
     email = card_data.get("email", "N/A")
     memo = card_data.get("memo", "")  # 讀取備忘錄
+
+    share_button = []
+    if config.LIFF_URL and user_id:
+        liff_url = f"{config.LIFF_URL}?card_id={card_id}&user_id={user_id}"
+        share_button = [{
+            "type": "button",
+            "style": "link",
+            "height": "sm",
+            "action": {
+                "type": "uri",
+                "label": "🔗 分享名片",
+                "uri": liff_url
+            },
+            "margin": "sm"
+        }]
 
     flex_msg = {
         "type": "bubble",
@@ -125,7 +143,8 @@ def get_namecard_flex_msg(card_data: dict, card_id: str) -> FlexSendMessage:
                         "displayText": f"下載 {name} 的聯絡人資訊"
                     },
                     "margin": "sm"
-                }
+                },
+                *share_button
             ]
         },
         "styles": {

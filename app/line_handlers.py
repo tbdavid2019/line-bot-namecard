@@ -80,7 +80,7 @@ async def handle_postback_event(event: PostbackEvent, user_id: str):
     elif action == 'show_test':
         test_namecard = utils.generate_sample_namecard()
         reply_card_msg = flex_messages.get_namecard_flex_msg(
-            test_namecard, "test_card_id")
+            test_namecard, "test_card_id", user_id)
         await line_bot_api.reply_message(event.reply_token, [reply_card_msg])
         return
 
@@ -232,7 +232,7 @@ async def handle_edit_field_state(event: MessageEvent, user_id: str, msg: str):
         updated_card = firebase_utils.get_card_by_id(user_id, card_id)
         if updated_card:
             reply_msg = flex_messages.get_namecard_flex_msg(
-                updated_card, card_id)
+                updated_card, card_id, user_id)
             await line_bot_api.reply_message(
                 event.reply_token,
                 [TextSendMessage(
@@ -297,7 +297,7 @@ async def handle_smart_query(event: MessageEvent, user_id: str, msg: str):
                 if card_id:
                     reply_msgs.append(
                         flex_messages.get_namecard_flex_msg(
-                            card_obj, card_id))
+                            card_obj, card_id, user_id))
 
         if reply_msgs:
             await line_bot_api.reply_message(event.reply_token, reply_msgs)
@@ -359,7 +359,7 @@ async def handle_image_event(event: MessageEvent, user_id: str) -> None:
         existing_card_data = firebase_utils.get_card_by_id(
             user_id, existing_card_id)
         reply_msg = flex_messages.get_namecard_flex_msg(
-            existing_card_data, existing_card_id)
+            existing_card_data, existing_card_id, user_id)
         await line_bot_api.reply_message(
             event.reply_token,
             [TextSendMessage(
@@ -371,7 +371,8 @@ async def handle_image_event(event: MessageEvent, user_id: str) -> None:
 
     card_id = firebase_utils.add_namecard(card_obj, user_id)
     if card_id:
-        reply_msg = flex_messages.get_namecard_flex_msg(card_obj, card_id)
+        reply_msg = flex_messages.get_namecard_flex_msg(
+            card_obj, card_id, user_id)
         chinese_reply_msg = TextSendMessage(
             text="名片資料已經成功加入資料庫。",
             quick_reply=get_quick_reply_items()
